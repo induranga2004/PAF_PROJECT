@@ -20,6 +20,7 @@ import java.util.List;
  * <h3>Role-Based Access</h3>
  * <ul>
  *   <li>POST   /api/bookings              — USER &amp; ADMIN (create booking)</li>
+ *   <li>PUT    /api/bookings/{id}         — USER (own booking) edit details</li>
  *   <li>GET    /api/bookings/user/{id}    — USER (own bookings) or ADMIN</li>
  *   <li>GET    /api/bookings              — ADMIN only (all bookings)</li>
  *   <li>PUT    /{id}/approve              — ADMIN only</li>
@@ -44,6 +45,17 @@ public class BookingController {
         request.setUserId(requestUserId);
         BookingDTO created = bookingService.createBooking(request);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
+    }
+
+    /** USER can edit own booking details when status is PENDING or APPROVED. */
+    @PutMapping("/{id}")
+    public ResponseEntity<BookingDTO> updateBooking(
+            @PathVariable String id,
+            @Valid @RequestBody CreateBookingRequest request,
+            @RequestAttribute("userId") String requestUserId) {
+
+        request.setUserId(requestUserId);
+        return ResponseEntity.ok(bookingService.updateBooking(id, request, requestUserId));
     }
 
     /** Users may only view their own bookings. ADMIN can view any user's. */

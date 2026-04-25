@@ -40,14 +40,14 @@ const Navbar = () => {
             src={user.picture}
             alt={user.name}
             title={`${user.name} (${user.email})`}
-            style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.4)' }}
+            style={{ width: '34px', height: '34px', borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.25)', boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}
           />
         ) : (
           <span style={{ fontSize: '1.25rem' }}>👤</span>
         )}
 
         {/* Name */}
-        <span style={{ color: 'white', fontSize: '0.875rem', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={user?.email}>
+        <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.85rem', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }} title={user?.email}>
           {user?.name?.split(' ')[0] || 'User'}
         </span>
 
@@ -56,7 +56,7 @@ const Navbar = () => {
           {user?.role || 'USER'}
         </span>
 
-        <button className="btn btn-small btn-danger" onClick={handleLogout}>
+        <button className="btn btn-small btn-danger" onClick={handleLogout} style={{ boxShadow: 'none' }}>
           Logout
         </button>
       </div>

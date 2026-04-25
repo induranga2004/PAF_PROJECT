@@ -181,7 +181,7 @@ const ResourceManager = () => {
   if (!isAdmin) {
     return (
       <div className="page">
-        <p style={{ color: '#ef4444', textAlign: 'center', padding: '3rem' }}>
+        <p style={{ color: 'var(--danger)', textAlign: 'center', padding: '3rem' }}>
           🔒 Admin access required to manage resources.
         </p>
       </div>
@@ -190,12 +190,16 @@ const ResourceManager = () => {
 
   return (
     <div className="page">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.875rem' }}>
-        <h2 style={{ color: '#1e3a8a', fontSize: '1.5rem', margin: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', borderBottom: '2px solid var(--border)', paddingBottom: '0.875rem' }}>
+        <h2 style={{
+          background: 'linear-gradient(135deg, var(--primary), var(--accent))',
+          WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent',
+          fontSize: '1.5rem', margin: 0, fontWeight: 800,
+        }}>
           Resource Management
         </h2>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-          <span style={{ color: '#64748b', fontSize: '0.9rem' }}>{resources.length} resource{resources.length !== 1 ? 's' : ''}</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.88rem', fontWeight: 500 }}>{resources.length} resource{resources.length !== 1 ? 's' : ''}</span>
           {!showForm && (
             <button className="btn" onClick={() => setShowForm(true)}>
               + Add Resource
@@ -209,15 +213,15 @@ const ResourceManager = () => {
 
       {/* Delete Confirm Modal */}
       {deleteConfirm && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-          <div className="card" style={{ maxWidth: '400px', width: '90%', margin: 0 }}>
-            <h3 style={{ marginBottom: '0.75rem', color: '#ef4444' }}>Delete Resource?</h3>
-            <p style={{ color: '#334155', marginBottom: '1.25rem' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
+          <div className="card" style={{ maxWidth: '400px', width: '90%', margin: 0, background: 'white', backdropFilter: 'none' }}>
+            <h3 style={{ marginBottom: '0.75rem', color: 'var(--danger)' }}>Delete Resource?</h3>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
               This will permanently delete <strong>{deleteConfirm.name}</strong>. Existing bookings referencing this resource will become orphaned.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <button className="btn btn-danger" onClick={() => handleDelete(deleteConfirm.id)}>Delete</button>
-              <button className="btn" style={{ background: '#64748b' }} onClick={() => setDeleteConfirm(null)}>Cancel</button>
+              <button className="btn" style={{ background: '#6b7280', boxShadow: 'none' }} onClick={() => setDeleteConfirm(null)}>Cancel</button>
             </div>
           </div>
         </div>
@@ -225,8 +229,8 @@ const ResourceManager = () => {
 
       {/* Create / Edit Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="card" style={{ marginBottom: '2rem' }}>
-          <h3 style={{ marginBottom: '1.25rem', color: '#1e3a8a' }}>
+        <form onSubmit={handleSubmit} className="card" style={{ marginBottom: '2rem', borderTop: '3px solid var(--primary-light)' }}>
+          <h3 style={{ marginBottom: '1.25rem', color: 'var(--primary-dark)', fontWeight: 700 }}>
             {editId ? '✏️ Edit Resource' : '➕ New Resource'}
           </h3>
 
@@ -256,7 +260,7 @@ const ResourceManager = () => {
 
             <div className="form-group">
               <label className="form-label">
-                Capacity {needsCapacity ? '*' : <span style={{ fontWeight: 400, color: '#94a3b8' }}>(N/A for equipment)</span>}
+                Capacity {needsCapacity ? '*' : <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(N/A for equipment)</span>}
               </label>
               <input
                 name="capacity"
@@ -295,7 +299,7 @@ const ResourceManager = () => {
             <button type="submit" className="btn" disabled={submitting}>
               {submitting ? 'Saving...' : (editId ? 'Update Resource' : 'Create Resource')}
             </button>
-            <button type="button" className="btn" style={{ background: '#64748b' }} onClick={handleCancelEdit}>
+            <button type="button" className="btn" style={{ background: '#6b7280', boxShadow: 'none' }} onClick={handleCancelEdit}>
               Cancel
             </button>
           </div>
@@ -306,7 +310,7 @@ const ResourceManager = () => {
       {loading ? (
         <p className="loading-text">Loading resources...</p>
       ) : resources.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
+        <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
           <p style={{ fontSize: '1.5rem' }}>🏫</p>
           <p>No resources yet. Click "Add Resource" to get started.</p>
         </div>
@@ -328,11 +332,11 @@ const ResourceManager = () => {
             <tbody>
               {resources.map(r => (
                 <tr key={r.id}>
-                  <td style={{ fontWeight: 600, color: '#1e3a8a' }}>{r.name}</td>
+                  <td style={{ fontWeight: 600, color: 'var(--primary-dark)' }}>{r.name}</td>
                   <td style={{ fontSize: '0.85rem' }}>{r.type?.replace('_', ' ')}</td>
                   <td>{r.location}</td>
                   <td style={{ textAlign: 'center' }}>{r.capacity ?? '—'}</td>
-                  <td style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                  <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     {r.availability
                       ? `${r.availability.startTime || '?'} – ${r.availability.endTime || '?'}`
                       : '—'}
@@ -342,15 +346,15 @@ const ResourceManager = () => {
                       {r.status === 'ACTIVE' ? 'Active' : 'Out of Service'}
                     </span>
                   </td>
-                  <td style={{ fontSize: '0.82rem', color: '#94a3b8' }}>{fmt(r.createdAt)}</td>
+                  <td style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{fmt(r.createdAt)}</td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                      <button className="btn btn-small" style={{ background: '#475569' }} onClick={() => handleEdit(r)}>
+                      <button className="btn btn-small" style={{ background: '#4b5563', boxShadow: 'none' }} onClick={() => handleEdit(r)}>
                         Edit
                       </button>
                       <button
                         className={`btn btn-small ${r.status === 'ACTIVE' ? '' : 'btn-success'}`}
-                        style={r.status === 'ACTIVE' ? { background: '#f59e0b' } : {}}
+                        style={r.status === 'ACTIVE' ? { background: 'linear-gradient(135deg, #f59e0b, #f97316)', boxShadow: '0 2px 6px rgba(245,158,11,0.25)' } : {}}
                         onClick={() => handleToggleStatus(r)}
                         title={r.status === 'ACTIVE' ? 'Mark Out of Service' : 'Mark Active'}
                       >

@@ -23,34 +23,41 @@ const Home = () => {
       {/* Hero */}
       <div style={{ textAlign: 'center', padding: '2rem 0 2.5rem' }}>
         <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏫</div>
-        <h1 style={{ fontSize: '2rem', color: '#1e3a8a', marginBottom: '0.5rem', fontWeight: 800 }}>
+        <h1 style={{
+          fontSize: '2rem',
+          background: 'linear-gradient(135deg, var(--primary), var(--accent))',
+          WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent',
+          marginBottom: '0.5rem', fontWeight: 800, letterSpacing: '-0.02em',
+        }}>
           Smart Campus Operations Hub
         </h1>
-        <p style={{ color: '#64748b', fontSize: '1rem', maxWidth: '560px', margin: '0 auto' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', maxWidth: '560px', margin: '0 auto' }}>
           Welcome, <strong>{isAdmin ? 'Admin' : 'User'}</strong>!
         </p>
         <span style={{
           display: 'inline-block', marginTop: '0.75rem',
-          padding: '0.25rem 0.85rem', borderRadius: '9999px', fontSize: '0.82rem', fontWeight: 700,
-          background: isAdmin ? '#fef3c7' : '#dbeafe', color: isAdmin ? '#92400e' : '#1e40af',
+          padding: '0.3rem 0.9rem', borderRadius: '9999px', fontSize: '0.8rem', fontWeight: 700,
+          background: isAdmin
+            ? 'linear-gradient(135deg, #f59e0b, #f97316)'
+            : 'linear-gradient(135deg, var(--primary-light), var(--accent-light))',
+          color: 'white',
+          boxShadow: isAdmin ? '0 2px 8px rgba(245,158,11,0.3)' : '0 2px 8px rgba(99,102,241,0.2)',
         }}>
           {isAdmin ? '⚡ Admin Access' : '👤 User Access'}
         </span>
       </div>
 
       {/* User section */}
-      <h3 style={{ color: '#475569', fontSize: '0.9rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.75rem' }}>
+      <h3 style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>
         Quick Actions
       </h3>
       <div className="grid" style={{ marginBottom: '2rem' }}>
         {userCards.map(item => (
           <Link to={item.path} key={item.path} style={{ textDecoration: 'none' }}>
-            <div className="card nav-card" style={{ transition: 'transform 0.15s, box-shadow 0.15s' }}
-              onMouseEnter={e => { e.currentTarget.style.transform='translateY(-3px)'; e.currentTarget.style.boxShadow='0 8px 24px rgba(0,0,0,0.10)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow=''; }}>
+            <div className="card nav-card" style={{ borderTop: '3px solid var(--primary-light)' }}>
               <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>{item.emoji}</div>
-              <h3 style={{ color: '#1e3a8a', marginBottom: '0.4rem', fontSize: '1rem' }}>{item.label}</h3>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: '#64748b' }}>{item.desc}</p>
+              <h3 style={{ color: 'var(--primary-dark)', marginBottom: '0.4rem', fontSize: '1rem', fontWeight: 700 }}>{item.label}</h3>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{item.desc}</p>
             </div>
           </Link>
         ))}
@@ -59,18 +66,16 @@ const Home = () => {
       {/* Admin section — only shown to admins */}
       {isAdmin && (
         <>
-          <h3 style={{ color: '#92400e', fontSize: '0.9rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.75rem' }}>
+          <h3 style={{ color: '#ea580c', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>
             ⚡ Admin Tools
           </h3>
           <div className="grid">
             {adminCards.map(item => (
               <Link to={item.path} key={item.path} style={{ textDecoration: 'none' }}>
-                <div className="card nav-card" style={{ borderTop: '3px solid #f59e0b', transition: 'transform 0.15s' }}
-                  onMouseEnter={e => { e.currentTarget.style.transform='translateY(-3px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform=''; }}>
+                <div className="card nav-card" style={{ borderTop: '3px solid #f97316' }}>
                   <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>{item.emoji}</div>
-                  <h3 style={{ color: '#92400e', marginBottom: '0.4rem', fontSize: '1rem' }}>{item.label}</h3>
-                  <p style={{ margin: 0, fontSize: '0.875rem', color: '#64748b' }}>{item.desc}</p>
+                  <h3 style={{ color: '#ea580c', marginBottom: '0.4rem', fontSize: '1rem', fontWeight: 700 }}>{item.label}</h3>
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{item.desc}</p>
                 </div>
               </Link>
             ))}

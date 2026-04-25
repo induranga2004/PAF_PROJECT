@@ -93,6 +93,61 @@ public class BookingService {
         return bookings.stream().map(this::mapToDTOWithEnrichment).collect(Collectors.toList());
     }
 
+    public BookingDTO updateBooking(String id, CreateBookingRequest request, String requestUserId) {
+        log.info("Updating booking id={} by userId={}", id, requestUserId);
+
+        Booking booking = fetchBooking(id);
+        if (!booking.getUserId().equals(requestUserId)) {
+            throw new ValidationException("You can only edit your own bookings.");
+        }
+
+        if (booking.getStatus() != BookingStatus.PENDING && booking.getStatus() != BookingStatus.APPROVED) {
+            throw new ValidationException("Only PENDING or APPROVED bookings can be edited. Current status: " + booking.getStatus());
+        }
+
+        if (!request.getStartTime().isBefore(request.getEndTime())) {
+            throw new ValidationException("Start time must be before end time");
+        }
+
+        Resource resource = resourceService.fetchResource(request.getResourceId());
+        if (!resource.isBookable()) {
+            throw new ValidationException("Cannot book a resource that is OUT_OF_SERVICE");
+        }
+
+        if (resource.getCapacity() != null && request.getAttendees() != null
+                && request.getAttendees() > resource.getCapacity()) {
+            throw new ValidationException(
+                    "Number of attendees (" + request.getAttendees() +
+                            ") exceeds resource capacity (" + resource.getCapacity() + ")"
+            );
+        }
+
+        List<Booking> conflicts = bookingRepository.findConflictingBookingsExcludingId(
+                id,
+                request.getResourceId(),
+                request.getStartTime(),
+                request.getEndTime()
+        );
+
+        if (!conflicts.isEmpty()) {
+            throw new ConflictException("The resource is already booked for the requested time period.");
+        }
+
+        booking.setResourceId(request.getResourceId());
+        booking.setStartTime(request.getStartTime());
+        booking.setEndTime(request.getEndTime());
+        booking.setPurpose(request.getPurpose());
+        booking.setAttendees(request.getAttendees());
+        booking.setRejectionReason(null);
+
+        if (booking.getStatus() == BookingStatus.APPROVED) {
+            booking.setStatus(BookingStatus.PENDING);
+        }
+
+        Booking updated = bookingRepository.save(booking);
+        return mapToDTOWithEnrichment(updated);
+    }
+
     public BookingDTO approveBooking(String id) {
         log.info("Admin approving booking id={}", id);
         Booking booking = fetchBooking(id);

@@ -56,21 +56,44 @@ const LoginPage = () => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%)',
+      background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4f46e5 60%, #8b5cf6 100%)',
+      backgroundSize: '400% 400%',
+      animation: 'gradientShift 12s ease infinite',
+      position: 'relative',
+      overflow: 'hidden',
     }}>
+      {/* Decorative orbs */}
       <div style={{
-        background: 'white',
+        position: 'absolute', width: '500px', height: '500px', borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(139, 92, 246, 0.15), transparent 70%)',
+        top: '-15%', right: '-10%', pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute', width: '400px', height: '400px', borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(99, 102, 241, 0.12), transparent 70%)',
+        bottom: '-10%', left: '-8%', pointerEvents: 'none',
+      }} />
+
+      <style>{`@keyframes gradientShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }`}</style>
+
+      <div style={{
+        background: 'rgba(255, 255, 255, 0.92)',
+        backdropFilter: 'blur(20px) saturate(180%)',
         borderRadius: '1.5rem',
         padding: '3rem 2.5rem',
         maxWidth: '420px',
         width: '90%',
-        boxShadow: '0 25px 60px rgba(0,0,0,0.2)',
+        boxShadow: '0 25px 60px rgba(0, 0, 0, 0.25), 0 0 40px rgba(99, 102, 241, 0.1)',
         textAlign: 'center',
+        border: '1px solid rgba(255, 255, 255, 0.3)',
       }}>
         {/* Logo / brand */}
         <div style={{ fontSize: '3.5rem', marginBottom: '0.5rem' }}>🏫</div>
         <h1 style={{
-          color: '#1e3a8a',
+          background: 'linear-gradient(135deg, #4f46e5, #8b5cf6)',
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
           fontSize: '1.6rem',
           fontWeight: 800,
           marginBottom: '0.4rem',
@@ -78,17 +101,18 @@ const LoginPage = () => {
         }}>
           Smart Campus Hub
         </h1>
-        <p style={{ color: '#64748b', marginBottom: '2rem', fontSize: '0.95rem' }}>
+        <p style={{ color: '#6b7280', marginBottom: '2rem', fontSize: '0.95rem' }}>
           Operations &amp; Resource Management
         </p>
 
         {/* Feature highlights */}
         <div style={{
-          background: '#f8fafc',
+          background: 'linear-gradient(135deg, #eef2ff, #f5f3ff)',
           borderRadius: '0.75rem',
           padding: '1rem',
           marginBottom: '2rem',
           textAlign: 'left',
+          border: '1px solid rgba(99, 102, 241, 0.1)',
         }}>
           {[
             '📅 Book campus resources',
@@ -96,7 +120,7 @@ const LoginPage = () => {
             '🔔 Get real-time notifications',
             '🔧 Manage resources (Admin)',
           ].map((item) => (
-            <p key={item} style={{ margin: '0.35rem 0', fontSize: '0.88rem', color: '#475569' }}>
+            <p key={item} style={{ margin: '0.35rem 0', fontSize: '0.88rem', color: '#4b5563' }}>
               {item}
             </p>
           ))}
@@ -106,7 +130,7 @@ const LoginPage = () => {
           <div style={{
             background: '#fef2f2',
             border: '1px solid #fca5a5',
-            borderRadius: '0.5rem',
+            borderRadius: '0.75rem',
             padding: '0.75rem',
             marginBottom: '1.25rem',
             color: '#dc2626',
@@ -117,7 +141,7 @@ const LoginPage = () => {
         )}
 
         {loading ? (
-          <div style={{ color: '#64748b', padding: '0.75rem' }}>Signing you in...</div>
+          <div style={{ color: '#6b7280', padding: '0.75rem' }}>Signing you in...</div>
         ) : (
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <GoogleLogin
@@ -133,7 +157,7 @@ const LoginPage = () => {
           </div>
         )}
 
-        <p style={{ marginTop: '1.5rem', fontSize: '0.78rem', color: '#94a3b8' }}>
+        <p style={{ marginTop: '1.5rem', fontSize: '0.78rem', color: '#9ca3af' }}>
           First-time users are automatically registered with USER role.<br/>
           Contact your administrator to get ADMIN access.
         </p>

@@ -57,9 +57,13 @@ const Resources = () => {
 
   return (
     <div className="page">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.875rem' }}>
-        <h2 style={{ color: '#1e3a8a', fontSize: '1.5rem', margin: 0 }}>Campus Resources</h2>
-        <span style={{ color: '#64748b', fontSize: '0.9rem' }}>{resources.length} total</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', borderBottom: '2px solid var(--border)', paddingBottom: '0.875rem' }}>
+        <h2 style={{
+          background: 'linear-gradient(135deg, var(--primary), var(--accent))',
+          WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent',
+          fontSize: '1.5rem', margin: 0, fontWeight: 800,
+        }}>Campus Resources</h2>
+        <span style={{ color: 'var(--text-muted)', fontSize: '0.88rem', fontWeight: 500 }}>{resources.length} total</span>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -114,11 +118,11 @@ const Resources = () => {
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           {hasFilters && (
-            <button className="btn btn-small" style={{ background: '#64748b' }} onClick={clearFilters}>
+            <button className="btn btn-small" style={{ background: '#6b7280', boxShadow: 'none' }} onClick={clearFilters}>
               Clear Filters
             </button>
           )}
-          <button className="btn btn-small" style={{ background: '#475569' }} onClick={fetchResources} disabled={loading}>
+          <button className="btn btn-small" style={{ background: '#4b5563', boxShadow: 'none' }} onClick={fetchResources} disabled={loading}>
             ↺ Refresh
           </button>
         </div>
@@ -129,18 +133,18 @@ const Resources = () => {
       ) : (
         <>
           {filteredResources.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
               <p style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>🔍</p>
               <p>{hasFilters ? 'No resources match the current filters.' : 'No resources found.'}</p>
               {hasFilters && (
-                <button className="btn btn-small" style={{ marginTop: '1rem', background: '#64748b' }} onClick={clearFilters}>
+                <button className="btn btn-small" style={{ marginTop: '1rem', background: '#6b7280', boxShadow: 'none' }} onClick={clearFilters}>
                   Clear Filters
                 </button>
               )}
             </div>
           ) : (
             <>
-              <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '1rem' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '1rem' }}>
                 Showing {filteredResources.length} of {resources.length} resource{resources.length !== 1 ? 's' : ''}
               </p>
               <div className="grid">

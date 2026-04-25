@@ -1,0 +1,1194 @@
+{
+	"info": {
+		"_postman_id": "smart-campus-api-collection",
+		"name": "Smart Campus Operations Hub API",
+		"description": "Complete API collection for the Smart Campus Operations Hub backend (Spring Boot). Server runs on port 9090.\n\n## Authentication\nAll endpoints except `/api/auth/**` require two headers:\n- `X-User-Id` — the authenticated user's MongoDB ID\n- `X-User-Role` — either `USER` or `ADMIN`\n\nThese are set after a successful Google OAuth login via `POST /api/auth/google`.\n\n## Enum Values Reference\n- **ResourceType**: LECTURE_HALL, LAB, MEETING_ROOM, EQUIPMENT, ROOM\n- **ResourceStatus**: ACTIVE, OUT_OF_SERVICE\n- **BookingStatus**: PENDING, APPROVED, REJECTED, CANCELLED\n- **TicketPriority**: LOW, MEDIUM, HIGH, CRITICAL\n- **TicketStatus**: OPEN, IN_PROGRESS, RESOLVED, CLOSED, REJECTED\n- **NotificationType**: BOOKING_APPROVED, BOOKING_REJECTED, BOOKING_CANCELLED, TICKET_STATUS_CHANGED, NEW_COMMENT",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:9090",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "your-user-id-here",
+			"type": "string"
+		},
+		{
+			"key": "user_role",
+			"value": "USER",
+			"type": "string"
+		},
+		{
+			"key": "admin_id",
+			"value": "your-admin-id-here",
+			"type": "string"
+		},
+		{
+			"key": "resource_id",
+			"value": "your-resource-id-here",
+			"type": "string"
+		},
+		{
+			"key": "booking_id",
+			"value": "your-booking-id-here",
+			"type": "string"
+		},
+		{
+			"key": "ticket_id",
+			"value": "your-ticket-id-here",
+			"type": "string"
+		},
+		{
+			"key": "comment_id",
+			"value": "your-comment-id-here",
+			"type": "string"
+		},
+		{
+			"key": "notification_id",
+			"value": "your-notification-id-here",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"description": "Authentication endpoints. These are PUBLIC — no X-User-Id / X-User-Role headers required.",
+			"item": [
+				{
+					"name": "Login with Google",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"email\": \"john.doe@university.edu\",\n\t\"name\": \"John Doe\",\n\t\"picture\": \"https://lh3.googleusercontent.com/a/example-photo-url\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/google",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "google"]
+						},
+						"description": "Authenticates a user using Google OAuth profile data. Creates account on first login (role = USER).\n\n**Request Body:**\n- `email` (String, required) — Google account email\n- `name` (String, required) — Display name\n- `picture` (String, optional) — Google profile picture URL\n\n**Response:** AuthResponse with userId, name, email, picture, role"
+					},
+					"response": [
+						{
+							"name": "Successful Login",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"userId\": \"663f1a2b3c4d5e6f7a8b9c0d\",\n\t\"name\": \"John Doe\",\n\t\"email\": \"john.doe@university.edu\",\n\t\"picture\": \"https://lh3.googleusercontent.com/a/example-photo-url\",\n\t\"role\": \"USER\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Profile by User ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/me/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "me", "{{user_id}}"]
+						},
+						"description": "Returns the stored profile for a user by their ID. Used to restore session state on app refresh.\n\n**Path Parameters:**\n- `userId` (String) — The user's MongoDB ID\n\n**Response:** AuthResponse with userId, name, email, picture, role"
+					},
+					"response": [
+						{
+							"name": "Profile Retrieved",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"userId\": \"663f1a2b3c4d5e6f7a8b9c0d\",\n\t\"name\": \"John Doe\",\n\t\"email\": \"john.doe@university.edu\",\n\t\"picture\": \"https://lh3.googleusercontent.com/a/example-photo-url\",\n\t\"role\": \"USER\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"description": "Admin dashboard endpoints. Requires ADMIN role.",
+			"item": [
+				{
+					"name": "Get Dashboard Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "stats"]
+						},
+						"description": "Returns aggregate dashboard statistics for the admin panel.\n\n**Access:** ADMIN only\n\n**Response:** Object with totalResources, totalUsers, bookings (pending/approved/rejected/cancelled/total), tickets (open/inProgress/resolved/closed/rejected/total)"
+					},
+					"response": [
+						{
+							"name": "Dashboard Stats",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"totalResources\": 15,\n\t\"totalUsers\": 42,\n\t\"bookings\": {\n\t\t\"pending\": 5,\n\t\t\"approved\": 20,\n\t\t\"rejected\": 3,\n\t\t\"cancelled\": 2,\n\t\t\"total\": 30\n\t},\n\t\"tickets\": {\n\t\t\"open\": 8,\n\t\t\"inProgress\": 4,\n\t\t\"resolved\": 10,\n\t\t\"closed\": 6,\n\t\t\"rejected\": 1,\n\t\t\"total\": 29\n\t}\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Resources",
+			"description": "Resource management endpoints. GET endpoints are accessible by any authenticated user. POST/PUT/PATCH/DELETE require ADMIN role.",
+			"item": [
+				{
+					"name": "Create Resource",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"name\": \"Computer Lab A\",\n\t\"type\": \"LAB\",\n\t\"capacity\": 40,\n\t\"location\": \"Building 3, Floor 2\",\n\t\"availability\": {\n\t\t\"startTime\": \"08:00\",\n\t\t\"endTime\": \"22:00\"\n\t},\n\t\"status\": \"ACTIVE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/resources",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources"]
+						},
+						"description": "Creates a new resource. ADMIN only.\n\n**Request Body:**\n- `name` (String, required) — Resource name\n- `type` (ResourceType, required) — LECTURE_HALL | LAB | MEETING_ROOM | EQUIPMENT | ROOM\n- `capacity` (Integer, optional for EQUIPMENT, min: 1) — Seating/usage capacity\n- `location` (String, required) — Physical location\n- `availability` (Object, optional) — { startTime: \"HH:mm\", endTime: \"HH:mm\" }\n- `status` (ResourceStatus, optional, default: ACTIVE) — ACTIVE | OUT_OF_SERVICE\n\n**Response:** 201 Created with ResourceDTO"
+					},
+					"response": [
+						{
+							"name": "Resource Created",
+							"status": "Created",
+							"code": 201,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"id\": \"663f1a2b3c4d5e6f7a8b9c0e\",\n\t\"name\": \"Computer Lab A\",\n\t\"type\": \"LAB\",\n\t\"capacity\": 40,\n\t\"location\": \"Building 3, Floor 2\",\n\t\"availability\": {\n\t\t\"startTime\": \"08:00\",\n\t\t\"endTime\": \"22:00\"\n\t},\n\t\"status\": \"ACTIVE\",\n\t\"createdAt\": \"2026-04-24T10:00:00\",\n\t\"updatedAt\": \"2026-04-24T10:00:00\",\n\t\"bookable\": true\n}"
+						}
+					]
+				},
+				{
+					"name": "Get All Resources (with optional filters)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/resources?type=LAB&minCapacity=20&location=Building 3&status=ACTIVE",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources"],
+							"query": [
+								{
+									"key": "type",
+									"value": "LAB",
+									"description": "Filter by ResourceType: LECTURE_HALL | LAB | MEETING_ROOM | EQUIPMENT | ROOM",
+									"disabled": true
+								},
+								{
+									"key": "minCapacity",
+									"value": "20",
+									"description": "Minimum capacity (inclusive)",
+									"disabled": true
+								},
+								{
+									"key": "location",
+									"value": "Building 3",
+									"description": "Case-insensitive substring match on location",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "ACTIVE",
+									"description": "Filter by ResourceStatus: ACTIVE | OUT_OF_SERVICE",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns all resources matching optional filter criteria. All query parameters are optional and may be combined.\n\n**Query Parameters (all optional):**\n- `type` — ResourceType enum\n- `minCapacity` — Integer, minimum capacity (inclusive)\n- `location` — String, case-insensitive substring match\n- `status` — ResourceStatus enum\n\n**Response:** Array of ResourceDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Resources Page (paginated)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/resources/page?page=0&size=10&sortBy=name&sortDir=asc",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources", "page"],
+							"query": [
+								{
+									"key": "type",
+									"value": "LAB",
+									"description": "Filter by ResourceType",
+									"disabled": true
+								},
+								{
+									"key": "minCapacity",
+									"value": "20",
+									"description": "Minimum capacity (inclusive)",
+									"disabled": true
+								},
+								{
+									"key": "location",
+									"value": "Building 3",
+									"description": "Case-insensitive substring match on location",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "ACTIVE",
+									"description": "Filter by ResourceStatus",
+									"disabled": true
+								},
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Page number (0-indexed, default: 0)"
+								},
+								{
+									"key": "size",
+									"value": "10",
+									"description": "Page size (default: 10)"
+								},
+								{
+									"key": "sortBy",
+									"value": "name",
+									"description": "Sort field (default: name)"
+								},
+								{
+									"key": "sortDir",
+									"value": "asc",
+									"description": "Sort direction: asc | desc (default: asc)"
+								}
+							]
+						},
+						"description": "Returns a paginated view of resources with optional filters and sorting.\n\n**Query Parameters:**\n- `type` (optional) — ResourceType enum\n- `minCapacity` (optional) — Integer\n- `location` (optional) — String\n- `status` (optional) — ResourceStatus enum\n- `page` (default: 0) — Page number, 0-indexed\n- `size` (default: 10) — Page size\n- `sortBy` (default: \"name\") — Field to sort by\n- `sortDir` (default: \"asc\") — Sort direction\n\n**Response:** PageResponse<ResourceDTO> with content, page, size, totalElements, totalPages, last"
+					},
+					"response": [
+						{
+							"name": "Paginated Resources",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"content\": [\n\t\t{\n\t\t\t\"id\": \"663f1a2b3c4d5e6f7a8b9c0e\",\n\t\t\t\"name\": \"Computer Lab A\",\n\t\t\t\"type\": \"LAB\",\n\t\t\t\"capacity\": 40,\n\t\t\t\"location\": \"Building 3, Floor 2\",\n\t\t\t\"availability\": {\n\t\t\t\t\"startTime\": \"08:00\",\n\t\t\t\t\"endTime\": \"22:00\"\n\t\t\t},\n\t\t\t\"status\": \"ACTIVE\",\n\t\t\t\"createdAt\": \"2026-04-24T10:00:00\",\n\t\t\t\"updatedAt\": \"2026-04-24T10:00:00\",\n\t\t\t\"bookable\": true\n\t\t}\n\t],\n\t\"page\": 0,\n\t\"size\": 10,\n\t\"totalElements\": 1,\n\t\"totalPages\": 1,\n\t\"last\": true\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Resource by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/resources/{{resource_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources", "{{resource_id}}"]
+						},
+						"description": "Returns a single resource by its MongoDB ID.\n\n**Path Parameters:**\n- `id` (String) — Resource ID\n\n**Response:** ResourceDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Resource",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"name\": \"Computer Lab A (Renovated)\",\n\t\"capacity\": 50,\n\t\"location\": \"Building 3, Floor 2, Room 201\",\n\t\"availability\": {\n\t\t\"startTime\": \"07:00\",\n\t\t\"endTime\": \"23:00\"\n\t},\n\t\"status\": \"ACTIVE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/resources/{{resource_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources", "{{resource_id}}"]
+						},
+						"description": "Partially updates a resource (patch semantics). Only non-null fields in the request body are applied. ADMIN only.\n\n**Path Parameters:**\n- `id` (String) — Resource ID\n\n**Request Body (all fields optional):**\n- `name` (String)\n- `type` (ResourceType)\n- `capacity` (Integer, min: 1)\n- `location` (String)\n- `availability` (Object) — { startTime: \"HH:mm\", endTime: \"HH:mm\" }\n- `status` (ResourceStatus)\n\n**Response:** Updated ResourceDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Set Resource Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/resources/{{resource_id}}/status?value=OUT_OF_SERVICE",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources", "{{resource_id}}", "status"],
+							"query": [
+								{
+									"key": "value",
+									"value": "OUT_OF_SERVICE",
+									"description": "ResourceStatus: ACTIVE | OUT_OF_SERVICE"
+								}
+							]
+						},
+						"description": "Quick-toggle the operational status of a resource. ADMIN only.\n\n**Path Parameters:**\n- `id` (String) — Resource ID\n\n**Query Parameters:**\n- `value` (ResourceStatus, required) — ACTIVE | OUT_OF_SERVICE\n\n**Response:** Updated ResourceDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Resource",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/resources/{{resource_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "resources", "{{resource_id}}"]
+						},
+						"description": "Permanently deletes a resource. ADMIN only.\n\n**Path Parameters:**\n- `id` (String) — Resource ID\n\n**Response:** 204 No Content"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bookings",
+			"description": "Booking management endpoints. Role-based access varies per endpoint.",
+			"item": [
+				{
+					"name": "Create Booking",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"userId\": \"{{user_id}}\",\n\t\"resourceId\": \"{{resource_id}}\",\n\t\"startTime\": \"2026-04-25T09:00:00\",\n\t\"endTime\": \"2026-04-25T11:00:00\",\n\t\"purpose\": \"Group study session for Database Systems\",\n\t\"attendees\": 15\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings"]
+						},
+						"description": "Creates a new booking. USER and ADMIN can create bookings. The userId in the body is overridden by the authenticated user's ID from the X-User-Id header.\n\n**Request Body:**\n- `userId` (String, required) — Overridden by authenticated user\n- `resourceId` (String, required) — ID of the resource to book\n- `startTime` (LocalDateTime, required) — Must be in the present or future\n- `endTime` (LocalDateTime, required) — Must be in the future and after startTime\n- `purpose` (String, required) — Reason for booking\n- `attendees` (Integer, required, min: 1) — Number of attendees\n\n**Response:** 201 Created with BookingDTO"
+					},
+					"response": [
+						{
+							"name": "Booking Created",
+							"status": "Created",
+							"code": 201,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"id\": \"663f1a2b3c4d5e6f7a8b9c10\",\n\t\"userId\": \"663f1a2b3c4d5e6f7a8b9c0d\",\n\t\"resourceId\": \"663f1a2b3c4d5e6f7a8b9c0e\",\n\t\"resourceName\": \"Computer Lab A\",\n\t\"startTime\": \"2026-04-25T09:00:00\",\n\t\"endTime\": \"2026-04-25T11:00:00\",\n\t\"purpose\": \"Group study session for Database Systems\",\n\t\"attendees\": 15,\n\t\"status\": \"PENDING\",\n\t\"rejectionReason\": null,\n\t\"createdAt\": \"2026-04-24T10:30:00\",\n\t\"updatedAt\": \"2026-04-24T10:30:00\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get User Bookings",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/user/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "user", "{{user_id}}"]
+						},
+						"description": "Returns bookings for a specific user. Users can only view their own bookings. ADMIN can view any user's bookings.\n\n**Path Parameters:**\n- `userId` (String) — Target user's ID\n\n**Response:** Array of BookingDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Bookings (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings"],
+							"query": [
+								{
+									"key": "status",
+									"value": "PENDING",
+									"description": "Filter by BookingStatus: PENDING | APPROVED | REJECTED | CANCELLED",
+									"disabled": true
+								},
+								{
+									"key": "resourceId",
+									"value": "{{resource_id}}",
+									"description": "Filter by resource ID",
+									"disabled": true
+								}
+							]
+						},
+						"description": "ADMIN only — view all bookings with optional filters.\n\n**Query Parameters (all optional):**\n- `status` (BookingStatus) — PENDING | APPROVED | REJECTED | CANCELLED\n- `resourceId` (String) — Filter by resource ID\n\n**Response:** Array of BookingDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Approve Booking (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/{{booking_id}}/approve",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "{{booking_id}}", "approve"]
+						},
+						"description": "ADMIN only — approve a PENDING booking.\n\n**Path Parameters:**\n- `id` (String) — Booking ID\n\n**Response:** Updated BookingDTO with status = APPROVED"
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Booking (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/{{booking_id}}/reject?reason=Room is under maintenance",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "{{booking_id}}", "reject"],
+							"query": [
+								{
+									"key": "reason",
+									"value": "Room is under maintenance",
+									"description": "Rejection reason (required)"
+								}
+							]
+						},
+						"description": "ADMIN only — reject a PENDING booking with a reason.\n\n**Path Parameters:**\n- `id` (String) — Booking ID\n\n**Query Parameters:**\n- `reason` (String, required) — Rejection reason\n\n**Response:** Updated BookingDTO with status = REJECTED and rejectionReason"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/{{booking_id}}/cancel",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "{{booking_id}}", "cancel"]
+						},
+						"description": "Cancel a booking. USER can cancel their own booking. ADMIN can cancel any booking.\n\n**Path Parameters:**\n- `id` (String) — Booking ID\n\n**Response:** Updated BookingDTO with status = CANCELLED"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Tickets",
+			"description": "Ticket/issue management endpoints. Role-based access varies per endpoint.",
+			"item": [
+				{
+					"name": "Create Ticket",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"reporterId\": \"{{user_id}}\",\n\t\"resourceId\": \"{{resource_id}}\",\n\t\"category\": \"Hardware Issue\",\n\t\"description\": \"Projector in Room 301 is not displaying properly. The image appears distorted.\",\n\t\"priority\": \"HIGH\",\n\t\"attachments\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tickets",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets"]
+						},
+						"description": "Creates a new ticket. USER and ADMIN can create tickets. The reporterId is overridden by the authenticated user's ID.\n\n**Request Body:**\n- `reporterId` (String, required) — Overridden by authenticated user\n- `resourceId` (String, required) — Related resource ID\n- `category` (String, required) — Issue category\n- `description` (String, required) — Detailed description\n- `priority` (TicketPriority, required) — LOW | MEDIUM | HIGH | CRITICAL\n- `attachments` (List<String>, optional, max 3) — Attachment URLs\n\n**Response:** 201 Created with TicketDTO"
+					},
+					"response": [
+						{
+							"name": "Ticket Created",
+							"status": "Created",
+							"code": 201,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"id\": \"663f1a2b3c4d5e6f7a8b9c11\",\n\t\"resourceId\": \"663f1a2b3c4d5e6f7a8b9c0e\",\n\t\"resourceName\": \"Computer Lab A\",\n\t\"reporterId\": \"663f1a2b3c4d5e6f7a8b9c0d\",\n\t\"category\": \"Hardware Issue\",\n\t\"description\": \"Projector in Room 301 is not displaying properly. The image appears distorted.\",\n\t\"priority\": \"HIGH\",\n\t\"status\": \"OPEN\",\n\t\"assignedTo\": null,\n\t\"comments\": [],\n\t\"attachments\": [],\n\t\"rejectionReason\": null,\n\t\"resolutionNotes\": null,\n\t\"createdAt\": \"2026-04-24T11:00:00\",\n\t\"updatedAt\": \"2026-04-24T11:00:00\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get All Tickets (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets"]
+						},
+						"description": "ADMIN only — view all tickets.\n\n**Response:** Array of TicketDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Ticket by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}"]
+						},
+						"description": "Returns a single ticket by ID. USER (own ticket) or ADMIN.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n\n**Response:** TicketDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Tickets",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets/user/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "user", "{{user_id}}"]
+						},
+						"description": "Returns tickets for a specific user. Users can only view their own tickets. ADMIN can view any user's tickets.\n\n**Path Parameters:**\n- `userId` (String) — Target user's ID\n\n**Response:** Array of TicketDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Assign Ticket (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/assign?adminId={{admin_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "assign"],
+							"query": [
+								{
+									"key": "adminId",
+									"value": "{{admin_id}}",
+									"description": "ID of the admin/technician to assign the ticket to"
+								}
+							]
+						},
+						"description": "ADMIN only — assign a ticket to an admin/technician.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n\n**Query Parameters:**\n- `adminId` (String, required) — ID of the admin/technician to assign to\n\n**Response:** Updated TicketDTO with assignedTo field set"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Ticket Status (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/status?status=IN_PROGRESS",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "status"],
+							"query": [
+								{
+									"key": "status",
+									"value": "IN_PROGRESS",
+									"description": "TicketStatus: OPEN | IN_PROGRESS | RESOLVED | CLOSED | REJECTED"
+								},
+								{
+									"key": "reason",
+									"value": "Not a valid issue",
+									"description": "Optional reason (e.g. for REJECTED status)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "ADMIN only — advance/change ticket status.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n\n**Query Parameters:**\n- `status` (TicketStatus, required) — OPEN | IN_PROGRESS | RESOLVED | CLOSED | REJECTED\n- `reason` (String, optional) — Reason for status change (e.g. rejection reason)\n\n**Response:** Updated TicketDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Resolve Ticket (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{admin_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "ADMIN"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/resolve?notes=Replaced the projector bulb and recalibrated the display settings.",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "resolve"],
+							"query": [
+								{
+									"key": "notes",
+									"value": "Replaced the projector bulb and recalibrated the display settings.",
+									"description": "Optional resolution notes"
+								}
+							]
+						},
+						"description": "ADMIN only — resolve a ticket with optional resolution notes.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n\n**Query Parameters:**\n- `notes` (String, optional) — Resolution notes/description of fix\n\n**Response:** Updated TicketDTO with status = RESOLVED and resolutionNotes"
+					},
+					"response": []
+				},
+				{
+					"name": "Add Comment to Ticket",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "\"The issue seems to occur only when using HDMI input. VGA works fine.\"",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/comments",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "comments"]
+						},
+						"description": "Add a comment to a ticket. USER and ADMIN can add comments. The author ID is taken from the X-User-Id header.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n\n**Request Body:** Raw String — the comment content\n\n**Response:** Updated TicketDTO with the new comment appended"
+					},
+					"response": []
+				},
+				{
+					"name": "Edit Comment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "\"Updated: The issue occurs with both HDMI and DisplayPort inputs.\"",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/comments/{{comment_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "comments", "{{comment_id}}"]
+						},
+						"description": "Edit a comment on a ticket. Only the comment owner can edit their own comment.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n- `commentId` (String) — Comment ID\n\n**Request Body:** Raw String — the updated comment content\n\n**Response:** Updated TicketDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Comment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/comments/{{comment_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "comments", "{{comment_id}}"]
+						},
+						"description": "Delete a comment from a ticket. Comment owner or ADMIN can delete.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n- `commentId` (String) — Comment ID\n\n**Response:** Updated TicketDTO"
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Ticket Attachment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "",
+									"description": "Image file (jpg, png, gif, webp). Max 5 MB. Max 3 attachments per ticket."
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tickets/{{ticket_id}}/attachments",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "{{ticket_id}}", "attachments"]
+						},
+						"description": "Upload an image attachment for a ticket. Reporter only. Max 3 attachments per ticket.\n\n**Path Parameters:**\n- `id` (String) — Ticket ID\n\n**Request Body:** multipart/form-data\n- `file` (MultipartFile, required) — Image file only (jpg, png, gif, webp). Max 5 MB.\n\n**Constraints:**\n- Only image files allowed (content type must start with \"image/\")\n- Maximum file size: 5 MB\n- Maximum 3 attachments per ticket\n\n**Response:** Updated TicketDTO with the new attachment URL in the attachments array"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"description": "Notification management endpoints for user notifications.",
+			"item": [
+				{
+					"name": "Get User Notifications",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/user/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "user", "{{user_id}}"]
+						},
+						"description": "Returns all notifications for a specific user.\n\n**Path Parameters:**\n- `userId` (String) — Target user's ID\n\n**Response:** Array of NotificationDTO"
+					},
+					"response": [
+						{
+							"name": "User Notifications",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "[\n\t{\n\t\t\"id\": \"663f1a2b3c4d5e6f7a8b9c12\",\n\t\t\"userId\": \"663f1a2b3c4d5e6f7a8b9c0d\",\n\t\t\"message\": \"Your booking for Computer Lab A has been approved.\",\n\t\t\"type\": \"BOOKING_APPROVED\",\n\t\t\"readStatus\": false,\n\t\t\"createdAt\": \"2026-04-24T12:00:00\"\n\t}\n]"
+						}
+					]
+				},
+				{
+					"name": "Get Unread Count",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/user/{{user_id}}/unread-count",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "user", "{{user_id}}", "unread-count"]
+						},
+						"description": "Returns the unread notification count for badge display.\n\n**Path Parameters:**\n- `userId` (String) — Target user's ID\n\n**Response:** { \"unreadCount\": <number> }"
+					},
+					"response": [
+						{
+							"name": "Unread Count",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"unreadCount\": 3\n}"
+						}
+					]
+				},
+				{
+					"name": "Mark Notification as Read",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/{{notification_id}}/read",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "{{notification_id}}", "read"]
+						},
+						"description": "Mark a single notification as read.\n\n**Path Parameters:**\n- `id` (String) — Notification ID\n\n**Response:** Updated NotificationDTO with readStatus = true"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark All Notifications as Read",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/user/{{user_id}}/read-all",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "user", "{{user_id}}", "read-all"]
+						},
+						"description": "Mark all notifications as read for a user.\n\n**Path Parameters:**\n- `userId` (String) — Target user's ID\n\n**Response:** { \"markedRead\": <count> }"
+					},
+					"response": [
+						{
+							"name": "All Marked Read",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n\t\"markedRead\": 5\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Notification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/{{notification_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "{{notification_id}}"]
+						},
+						"description": "Delete a single notification.\n\n**Path Parameters:**\n- `id` (String) — Notification ID\n\n**Response:** 204 No Content"
+					},
+					"response": []
+				},
+				{
+					"name": "Clear All Notifications",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}"
+							},
+							{
+								"key": "X-User-Role",
+								"value": "{{user_role}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/user/{{user_id}}/clear-all",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "user", "{{user_id}}", "clear-all"]
+						},
+						"description": "Delete all notifications for a user.\n\n**Path Parameters:**\n- `userId` (String) — Target user's ID\n\n**Response:** 204 No Content"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

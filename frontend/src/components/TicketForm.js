@@ -159,8 +159,8 @@ const TicketForm = ({ onSuccess }) => {
           multiple
           onChange={handleFileChange}
           style={{
-            display: 'block', padding: '0.5rem', border: '1px dashed #cbd5e1',
-            borderRadius: '0.5rem', width: '100%', cursor: 'pointer', background: '#f8fafc',
+            display: 'block', padding: '0.5rem', border: '1.5px dashed var(--border-strong)',
+            borderRadius: '0.75rem', width: '100%', cursor: 'pointer', background: 'var(--primary-surface)',
           }}
         />
         {errors.files && <span className="validation-error">{errors.files}</span>}

@@ -81,13 +81,16 @@ const Notifications = () => {
     <div className="page">
       {/* Header row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <h2 className="page-header" style={{ margin: 0 }}>
+        <h2 className="page-header" style={{ margin: 0, borderBottom: 'none', paddingBottom: 0 }}>
           🔔 Notifications
           {unreadCount > 0 && (
             <span style={{
-              background: '#1e3a8a', color: 'white',
-              padding: '0.2rem 0.6rem', borderRadius: '9999px',
-              fontSize: '0.8rem', fontWeight: 700, marginLeft: '0.75rem',
+              background: 'linear-gradient(135deg, var(--primary), var(--accent))',
+              color: 'white',
+              padding: '0.2rem 0.65rem', borderRadius: '9999px',
+              fontSize: '0.75rem', fontWeight: 700, marginLeft: '0.75rem',
+              boxShadow: '0 2px 8px rgba(99,102,241,0.25)',
+              WebkitTextFillColor: 'white',
             }}>
               {unreadCount} unread
             </span>
@@ -95,7 +98,7 @@ const Notifications = () => {
         </h2>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {unreadCount > 0 && (
-            <button className="btn btn-small" style={{ background: '#475569' }} onClick={handleMarkAllRead}>
+            <button className="btn btn-small" style={{ background: '#4b5563', boxShadow: 'none' }} onClick={handleMarkAllRead}>
               ✓ Mark All Read
             </button>
           )}
@@ -108,15 +111,20 @@ const Notifications = () => {
       </div>
 
       {/* Filter tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.75rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '2px solid var(--border)', paddingBottom: '0.75rem' }}>
         {['all', 'unread'].map(f => (
           <button key={f} onClick={() => setFilter(f)}
             style={{
-              padding: '0.4rem 1rem', border: 'none', borderRadius: '0.375rem', cursor: 'pointer',
-              background: filter === f ? '#1e3a8a' : '#e2e8f0',
-              color: filter === f ? 'white' : '#475569',
+              padding: '0.4rem 1rem', border: 'none', borderRadius: '8px', cursor: 'pointer',
+              background: filter === f
+                ? 'linear-gradient(135deg, var(--primary), var(--accent))'
+                : 'rgba(99, 102, 241, 0.06)',
+              color: filter === f ? 'white' : 'var(--text-secondary)',
               fontWeight: filter === f ? 600 : 400,
               fontSize: '0.875rem',
+              fontFamily: 'inherit',
+              transition: 'all 0.2s ease',
+              boxShadow: filter === f ? '0 2px 8px rgba(99,102,241,0.2)' : 'none',
             }}>
             {f === 'all' ? `All (${notifications.length})` : `Unread (${unreadCount})`}
           </button>
@@ -129,7 +137,7 @@ const Notifications = () => {
       {loading ? (
         <p className="loading-text">Loading notifications...</p>
       ) : displayed.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+        <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
           <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>🔕</div>
           <p>{filter === 'unread' ? 'No unread notifications.' : 'No notifications yet.'}</p>
         </div>
@@ -138,33 +146,41 @@ const Notifications = () => {
           {displayed.map(n => (
             <div key={n.id} style={{
               display: 'flex', alignItems: 'flex-start', gap: '1rem',
-              padding: '1rem 1.25rem', borderRadius: '0.75rem',
-              background: n.readStatus ? 'white' : '#eff6ff',
-              border: `1px solid ${n.readStatus ? '#e2e8f0' : '#bfdbfe'}`,
-              boxShadow: n.readStatus ? 'none' : '0 2px 8px rgba(59,130,246,0.08)',
+              padding: '1rem 1.25rem', borderRadius: '12px',
+              background: n.readStatus ? 'rgba(255,255,255,0.5)' : 'rgba(99, 102, 241, 0.04)',
+              border: `1px solid ${n.readStatus ? 'var(--border)' : 'rgba(99, 102, 241, 0.15)'}`,
+              boxShadow: n.readStatus ? 'none' : '0 2px 12px rgba(99, 102, 241, 0.06)',
+              transition: 'all 0.25s ease',
+              backdropFilter: 'blur(8px)',
             }}>
               <span style={{ fontSize: '1.5rem', flexShrink: 0 }}>
                 {TYPE_ICONS[n.type] || '🔔'}
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, color: n.readStatus ? '#475569' : '#1e3a8a', fontWeight: n.readStatus ? 400 : 500, lineHeight: 1.5 }}>
+                <p style={{ margin: 0, color: n.readStatus ? 'var(--text-secondary)' : 'var(--text-primary)', fontWeight: n.readStatus ? 400 : 500, lineHeight: 1.5 }}>
                   {n.message}
                 </p>
-                <p style={{ margin: '0.3rem 0 0', fontSize: '0.78rem', color: '#94a3b8' }}>
+                <p style={{ margin: '0.3rem 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   {n.type?.replace(/_/g, ' ')} · {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
                 {!n.readStatus && (
                   <button onClick={() => handleMarkRead(n.id)}
-                    style={{ background: 'none', border: '1px solid #93c5fd', color: '#1e3a8a', borderRadius: '0.375rem',
-                      padding: '0.25rem 0.5rem', cursor: 'pointer', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+                    style={{
+                      background: 'none', border: '1.5px solid var(--primary-light)', color: 'var(--primary)', borderRadius: '8px',
+                      padding: '0.25rem 0.5rem', cursor: 'pointer', fontSize: '0.75rem', whiteSpace: 'nowrap', fontWeight: 500,
+                      transition: 'all 0.2s ease', fontFamily: 'inherit',
+                    }}>
                     Mark Read
                   </button>
                 )}
                 <button onClick={() => handleDelete(n.id)}
-                  style={{ background: 'none', border: '1px solid #fca5a5', color: '#dc2626', borderRadius: '0.375rem',
-                    padding: '0.25rem 0.5rem', cursor: 'pointer', fontSize: '0.75rem' }}>
+                  style={{
+                    background: 'none', border: '1.5px solid #fca5a5', color: 'var(--danger)', borderRadius: '8px',
+                    padding: '0.25rem 0.5rem', cursor: 'pointer', fontSize: '0.75rem', fontFamily: 'inherit',
+                    transition: 'all 0.2s ease',
+                  }}>
                   ✕
                 </button>
               </div>

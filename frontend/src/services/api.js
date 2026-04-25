@@ -55,6 +55,7 @@ export const apiService = {
 
   // ── Bookings ───────────────────────────────────────────────────────────────
   createBooking:  (data)              => api.post('/bookings', data),
+  updateBooking:  (id, data)          => api.put(`/bookings/${id}`, data),
   getUserBookings:(userId)            => api.get(`/bookings/user/${userId}`),
   getAllBookings:  (status, resourceId)=> api.get('/bookings', { params: { ...(status && { status }), ...(resourceId && { resourceId }) } }),
   approveBooking: (id)                => api.put(`/bookings/${id}/approve`),

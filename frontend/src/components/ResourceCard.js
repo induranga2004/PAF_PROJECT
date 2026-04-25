@@ -16,13 +16,13 @@ const ResourceCard = ({ resource }) => {
     : null;
 
   return (
-    <div className="card resource-card" style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+    <div className="card resource-card" style={{ display: 'flex', flexDirection: 'column', gap: 0, borderTop: '3px solid var(--primary-light)' }}>
       <div className="card-header">
         <div>
-          <h3 style={{ color: '#1e3a8a', marginBottom: '0.2rem', fontSize: '1.05rem' }}>
+          <h3 style={{ color: 'var(--primary-dark)', marginBottom: '0.2rem', fontSize: '1.05rem', fontWeight: 700, letterSpacing: '-0.01em' }}>
             {resource.name}
           </h3>
-          <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
             {typeLabel}
           </span>
         </div>
@@ -31,7 +31,7 @@ const ResourceCard = ({ resource }) => {
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.9rem', color: '#334155' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
         <p>📍 <strong>Location:</strong> {resource.location}</p>
         {resource.capacity && (
           <p>👥 <strong>Capacity:</strong> {resource.capacity} people</p>
@@ -40,7 +40,7 @@ const ResourceCard = ({ resource }) => {
           <p>🕐 <strong>Available:</strong> {availabilityText}</p>
         )}
         {resource.createdAt && (
-          <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.25rem' }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
             Added: {new Date(resource.createdAt).toLocaleDateString()}
           </p>
         )}

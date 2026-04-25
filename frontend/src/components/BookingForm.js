@@ -119,7 +119,7 @@ const BookingForm = () => {
           </select>
           {errors.resourceId && <span className="validation-error">{errors.resourceId}</span>}
           {bookableResources.length === 0 && (
-            <span style={{ fontSize: '0.82rem', color: '#f59e0b', marginTop: '0.25rem', display: 'block' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--warning)', marginTop: '0.25rem', display: 'block' }}>
               No active resources available for booking.
             </span>
           )}
@@ -127,8 +127,8 @@ const BookingForm = () => {
 
         {/* Capacity info */}
         {selectedResource?.capacity && (
-          <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '0.5rem',
-            padding: '0.6rem 1rem', marginBottom: '1rem', fontSize: '0.875rem', color: '#1e40af' }}>
+          <div style={{ background: 'var(--primary-surface)', border: '1px solid var(--primary-light)', borderRadius: '0.75rem',
+            padding: '0.75rem 1rem', marginBottom: '1rem', fontSize: '0.875rem', color: 'var(--primary-dark)' }}>
             📊 This resource has a capacity of <strong>{selectedResource.capacity}</strong> people.
             Location: <strong>{selectedResource.location}</strong>
           </div>
@@ -170,7 +170,7 @@ const BookingForm = () => {
           {loading ? '⏳ Submitting...' : '📤 Submit Booking Request'}
         </button>
 
-        <p style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '0.75rem', textAlign: 'center' }}>
+        <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.75rem', textAlign: 'center' }}>
           Bookings require admin approval · You'll receive a notification once reviewed
         </p>
       </form>

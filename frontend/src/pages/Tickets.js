@@ -4,10 +4,10 @@ import { useAuth } from '../contexts/AuthContext';
 import TicketForm from '../components/TicketForm';
 
 const PRIORITY_COLORS = {
-  LOW: '#64748b', MEDIUM: '#f59e0b', HIGH: '#ef4444', CRITICAL: '#7c3aed',
+  LOW: '#6b7280', MEDIUM: '#f59e0b', HIGH: '#ef4444', CRITICAL: '#7c3aed',
 };
 const STATUS_COLORS = {
-  OPEN: '#3b82f6', IN_PROGRESS: '#f59e0b', RESOLVED: '#10b981', CLOSED: '#64748b', REJECTED: '#ef4444',
+  OPEN: '#6366f1', IN_PROGRESS: '#f59e0b', RESOLVED: '#10b981', CLOSED: '#6b7280', REJECTED: '#ef4444',
 };
 
 // Matches backend VALID_TRANSITIONS map
@@ -129,9 +129,9 @@ const Tickets = () => {
 
       {/* Reject Modal */}
       {rejectModal.open && (
-        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000 }}>
-          <div className="card" style={{ maxWidth:'440px', width:'90%', margin:0 }}>
-            <h3 style={{ marginBottom:'1rem' }}>❌ Reject Ticket</h3>
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000 }}>
+          <div className="card" style={{ maxWidth:'440px', width:'90%', margin:0, background:'white', backdropFilter:'none' }}>
+            <h3 style={{ marginBottom:'1rem', color: 'var(--danger)' }}>❌ Reject Ticket</h3>
             <div className="form-group">
               <label className="form-label">Rejection Reason *</label>
               <textarea className="form-textarea" rows="3" placeholder="Reason for rejection..."
@@ -140,7 +140,7 @@ const Tickets = () => {
             </div>
             <div style={{ display:'flex', gap:'0.75rem' }}>
               <button className="btn btn-danger" onClick={handleRejectConfirm}>Confirm Reject</button>
-              <button className="btn" style={{ background:'#64748b' }} onClick={() => setRejectModal({ open:false, ticketId:null, reason:'' })}>Cancel</button>
+              <button className="btn" style={{ background:'#6b7280', boxShadow:'none' }} onClick={() => setRejectModal({ open:false, ticketId:null, reason:'' })}>Cancel</button>
             </div>
           </div>
         </div>
@@ -148,9 +148,9 @@ const Tickets = () => {
 
       {/* Resolve Modal */}
       {resolveModal.open && (
-        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000 }}>
-          <div className="card" style={{ maxWidth:'440px', width:'90%', margin:0 }}>
-            <h3 style={{ marginBottom:'1rem' }}>✅ Resolve Ticket</h3>
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000 }}>
+          <div className="card" style={{ maxWidth:'440px', width:'90%', margin:0, background:'white', backdropFilter:'none' }}>
+            <h3 style={{ marginBottom:'1rem', color: 'var(--success)' }}>✅ Resolve Ticket</h3>
             <div className="form-group">
               <label className="form-label">Resolution Notes (optional)</label>
               <textarea className="form-textarea" rows="3" placeholder="What was done to fix the issue?"
@@ -158,8 +158,8 @@ const Tickets = () => {
                 onChange={e => setResolveModal({ ...resolveModal, notes: e.target.value })} autoFocus />
             </div>
             <div style={{ display:'flex', gap:'0.75rem' }}>
-              <button className="btn" style={{ background:'#10b981' }} onClick={handleResolveConfirm}>Mark Resolved</button>
-              <button className="btn" style={{ background:'#64748b' }} onClick={() => setResolveModal({ open:false, ticketId:null, notes:'' })}>Cancel</button>
+              <button className="btn btn-success" onClick={handleResolveConfirm}>Mark Resolved</button>
+              <button className="btn" style={{ background:'#6b7280', boxShadow:'none' }} onClick={() => setResolveModal({ open:false, ticketId:null, notes:'' })}>Cancel</button>
             </div>
           </div>
         </div>
@@ -167,15 +167,15 @@ const Tickets = () => {
 
       {/* Edit Comment Modal */}
       {editingComment && (
-        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000 }}>
-          <div className="card" style={{ maxWidth:'440px', width:'90%', margin:0 }}>
-            <h3 style={{ marginBottom:'1rem' }}>✏️ Edit Comment</h3>
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000 }}>
+          <div className="card" style={{ maxWidth:'440px', width:'90%', margin:0, background:'white', backdropFilter:'none' }}>
+            <h3 style={{ marginBottom:'1rem', color: 'var(--primary-dark)' }}>✏️ Edit Comment</h3>
             <textarea className="form-textarea" rows="3"
               value={editingComment.text}
               onChange={e => setEditingComment({ ...editingComment, text: e.target.value })} autoFocus />
             <div style={{ display:'flex', gap:'0.75rem', marginTop:'1rem' }}>
               <button className="btn" onClick={handleEditComment}>Save Changes</button>
-              <button className="btn" style={{ background:'#64748b' }} onClick={() => setEditingComment(null)}>Cancel</button>
+              <button className="btn" style={{ background:'#6b7280', boxShadow:'none' }} onClick={() => setEditingComment(null)}>Cancel</button>
             </div>
           </div>
         </div>
@@ -186,9 +186,9 @@ const Tickets = () => {
 
       {/* Filter + list header */}
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', margin:'2rem 0 1rem', flexWrap:'wrap', gap:'0.75rem' }}>
-        <h3 style={{ margin:0 }}>
+        <h3 style={{ margin:0, color: 'var(--text-primary)', fontWeight: 700 }}>
           {isAdmin ? 'All Tickets' : 'My Tickets'}
-          <span style={{ fontSize:'0.9rem', fontWeight:400, color:'#64748b', marginLeft:'0.5rem' }}>
+          <span style={{ fontSize:'0.88rem', fontWeight:400, color:'var(--text-muted)', marginLeft:'0.5rem' }}>
             ({filtered.length} of {tickets.length})
           </span>
         </h3>
@@ -205,50 +205,50 @@ const Tickets = () => {
       {loading ? (
         <p className="loading-text">Loading tickets...</p>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign:'center', padding:'2.5rem', color:'#94a3b8' }}>
+        <div style={{ textAlign:'center', padding:'2.5rem', color:'var(--text-muted)' }}>
           <div style={{ fontSize:'2.5rem', marginBottom:'0.5rem' }}>🎫</div>
           <p>No tickets found.</p>
         </div>
       ) : (
         <div>
           {filtered.map(ticket => (
-            <div key={ticket.id} className="card" style={{ marginBottom:'1rem' }}>
+            <div key={ticket.id} className="card" style={{ marginBottom:'1rem', borderLeft: `3px solid ${STATUS_COLORS[ticket.status] || 'var(--border)'}` }}>
               {/* Header row */}
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:'0.5rem' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', flexWrap:'wrap' }}>
                   <span style={{
-                    padding:'0.2rem 0.6rem', borderRadius:'4px', fontSize:'0.75rem', fontWeight:700,
-                    background: PRIORITY_COLORS[ticket.priority] + '20', color: PRIORITY_COLORS[ticket.priority],
-                    border: `1px solid ${PRIORITY_COLORS[ticket.priority]}40`,
+                    padding:'0.2rem 0.6rem', borderRadius:'6px', fontSize:'0.75rem', fontWeight:700,
+                    background: PRIORITY_COLORS[ticket.priority] + '15', color: PRIORITY_COLORS[ticket.priority],
+                    border: `1px solid ${PRIORITY_COLORS[ticket.priority]}30`,
                   }}>
                     {ticket.priority}
                   </span>
-                  <strong style={{ color:'#1e3a8a' }}>{ticket.category}</strong>
-                  <span style={{ color:'#94a3b8', fontSize:'0.8rem' }}>#{ticket.id?.slice(-8)}</span>
+                  <strong style={{ color:'var(--primary-dark)' }}>{ticket.category}</strong>
+                  <span style={{ color:'var(--text-muted)', fontSize:'0.8rem', fontFamily: 'monospace' }}>#{ticket.id?.slice(-8)}</span>
                   {ticket.resourceName && (
-                    <span style={{ fontSize:'0.8rem', color:'#64748b' }}>📍 {ticket.resourceName}</span>
+                    <span style={{ fontSize:'0.8rem', color:'var(--text-secondary)' }}>📍 {ticket.resourceName}</span>
                   )}
                 </div>
                 <span style={{
                   padding:'0.25rem 0.7rem', borderRadius:'9999px', fontSize:'0.75rem', fontWeight:700,
-                  background: STATUS_COLORS[ticket.status] + '20', color: STATUS_COLORS[ticket.status],
+                  background: STATUS_COLORS[ticket.status] + '15', color: STATUS_COLORS[ticket.status],
                 }}>
                   {ticket.status?.replace('_', ' ')}
                 </span>
               </div>
 
-              <p style={{ margin:'0.75rem 0', color:'#334155', lineHeight:1.6 }}>{ticket.description}</p>
+              <p style={{ margin:'0.75rem 0', color:'var(--text-secondary)', lineHeight:1.6, fontSize: '0.92rem' }}>{ticket.description}</p>
 
               {/* Rejection reason */}
               {ticket.rejectionReason && (
-                <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:'6px', padding:'0.5rem 0.75rem', marginBottom:'0.5rem' }}>
-                  <small style={{ color:'#ef4444' }}><strong>Rejection Reason:</strong> {ticket.rejectionReason}</small>
+                <div style={{ background:'var(--danger-surface)', border:'1px solid #fecaca', borderRadius:'8px', padding:'0.5rem 0.75rem', marginBottom:'0.5rem' }}>
+                  <small style={{ color:'var(--danger)' }}><strong>Rejection Reason:</strong> {ticket.rejectionReason}</small>
                 </div>
               )}
 
               {/* Resolution notes */}
               {ticket.resolutionNotes && (
-                <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:'6px', padding:'0.5rem 0.75rem', marginBottom:'0.5rem' }}>
+                <div style={{ background:'var(--success-surface)', border:'1px solid #bbf7d0', borderRadius:'8px', padding:'0.5rem 0.75rem', marginBottom:'0.5rem' }}>
                   <small style={{ color:'#16a34a' }}><strong>✅ Resolution Notes:</strong> {ticket.resolutionNotes}</small>
                 </div>
               )}
@@ -259,7 +259,7 @@ const Tickets = () => {
                   {ticket.attachments.map((url, i) => (
                     <a key={i} href={`http://localhost:9090${url}`} target="_blank" rel="noreferrer">
                       <img src={`http://localhost:9090${url}`} alt={`attachment-${i}`}
-                        style={{ width:'70px', height:'70px', objectFit:'cover', borderRadius:'6px', border:'1px solid #e2e8f0' }}
+                        style={{ width:'70px', height:'70px', objectFit:'cover', borderRadius:'8px', border:'1px solid var(--border)' }}
                         onError={e => { e.target.style.display='none'; }}
                       />
                     </a>
@@ -269,12 +269,12 @@ const Tickets = () => {
 
               {/* Meta + actions */}
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:'0.5rem' }}>
-                <small style={{ color:'#94a3b8', fontSize:'0.78rem' }}>
+                <small style={{ color:'var(--text-muted)', fontSize:'0.78rem' }}>
                   Created: {fmt(ticket.createdAt)}
                   {ticket.assignedTo && ' · Assigned ✓'}
                 </small>
                 <div style={{ display:'flex', gap:'0.4rem', flexWrap:'wrap' }}>
-                  <button className="btn btn-small" style={{ background:'#475569' }}
+                  <button className="btn btn-small" style={{ background:'#4b5563', boxShadow:'none' }}
                     onClick={() => setExpandedTicket(expandedTicket === ticket.id ? null : ticket.id)}>
                     {expandedTicket === ticket.id ? 'Hide Comments' : `💬 Comments (${ticket.comments?.length || 0})`}
                   </button>
@@ -282,7 +282,7 @@ const Tickets = () => {
                   {/* Admin status transitions */}
                   {isAdmin && (STATUS_TRANSITIONS[ticket.status] || []).map(next => (
                     <button key={next} className={`btn btn-small ${next === 'REJECTED' ? 'btn-danger' : ''}`}
-                      style={{ background: next === 'REJECTED' ? '#ef4444' : '#475569' }}
+                      style={{ background: next === 'REJECTED' ? undefined : '#4b5563', boxShadow: 'none' }}
                       onClick={() => next === 'REJECTED'
                         ? setRejectModal({ open:true, ticketId:ticket.id, reason:'' })
                         : handleAdvanceStatus(ticket.id, next)
@@ -292,7 +292,7 @@ const Tickets = () => {
                   ))}
                   {/* Resolve button (IN_PROGRESS) */}
                   {isAdmin && ticket.status === 'IN_PROGRESS' && (
-                    <button className="btn btn-small" style={{ background:'#10b981' }}
+                    <button className="btn btn-small btn-success"
                       onClick={() => setResolveModal({ open:true, ticketId:ticket.id, notes:'' })}>
                       ✅ Resolve
                     </button>
@@ -302,36 +302,36 @@ const Tickets = () => {
 
               {/* Comments section */}
               {expandedTicket === ticket.id && (
-                <div style={{ marginTop:'1rem', borderTop:'1px solid #e2e8f0', paddingTop:'1rem' }}>
-                  <h4 style={{ marginBottom:'0.75rem', color:'#475569' }}>
+                <div style={{ marginTop:'1rem', borderTop:'1px solid var(--border)', paddingTop:'1rem' }}>
+                  <h4 style={{ marginBottom:'0.75rem', color:'var(--text-secondary)', fontWeight: 600 }}>
                     Comments ({ticket.comments?.length || 0})
                   </h4>
                   {ticket.comments?.length > 0 ? ticket.comments.map(c => (
-                    <div key={c.id} style={{ background:'#f8fafc', padding:'0.75rem', borderRadius:'6px', marginBottom:'0.5rem' }}>
+                    <div key={c.id} style={{ background:'var(--primary-surface)', padding:'0.75rem', borderRadius:'8px', marginBottom:'0.5rem' }}>
                       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.25rem' }}>
-                        <small style={{ fontWeight:600, color:'#1e3a8a' }}>
+                        <small style={{ fontWeight:600, color:'var(--primary-dark)' }}>
                           {c.authorId === user.userId ? 'You' : `User …${c.authorId?.slice(-6)}`}
                         </small>
                         <div style={{ display:'flex', gap:'0.4rem', alignItems:'center' }}>
-                          <small style={{ color:'#94a3b8' }}>{fmt(c.createdAt)}</small>
+                          <small style={{ color:'var(--text-muted)' }}>{fmt(c.createdAt)}</small>
                           {c.authorId === user.userId && (
                             <>
                               <button onClick={() => setEditingComment({ ticketId: ticket.id, commentId: c.id, text: c.content })}
-                                style={{ background:'none', border:'none', cursor:'pointer', color:'#3b82f6', fontSize:'0.75rem' }}>
+                                style={{ background:'none', border:'none', cursor:'pointer', color:'var(--primary)', fontSize:'0.75rem' }}>
                                 ✏️
                               </button>
                               <button onClick={() => handleDeleteComment(ticket.id, c.id)}
-                                style={{ background:'none', border:'none', cursor:'pointer', color:'#ef4444', fontSize:'0.75rem' }}>
+                                style={{ background:'none', border:'none', cursor:'pointer', color:'var(--danger)', fontSize:'0.75rem' }}>
                                 🗑
                               </button>
                             </>
                           )}
                         </div>
                       </div>
-                      <p style={{ margin:0, fontSize:'0.9rem', color:'#334155' }}>{c.content}</p>
+                      <p style={{ margin:0, fontSize:'0.9rem', color:'var(--text-secondary)' }}>{c.content}</p>
                     </div>
                   )) : (
-                    <p style={{ color:'#94a3b8', fontSize:'0.85rem' }}>No comments yet. Be the first to comment.</p>
+                    <p style={{ color:'var(--text-muted)', fontSize:'0.85rem' }}>No comments yet. Be the first to comment.</p>
                   )}
 
                   {/* Add comment — not for closed/rejected */}

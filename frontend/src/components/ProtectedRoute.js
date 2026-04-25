@@ -31,8 +31,8 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
         textAlign: 'center',
       }}>
         <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🔒</div>
-        <h2 style={{ color: '#dc2626', marginBottom: '0.75rem' }}>Access Denied</h2>
-        <p style={{ color: '#64748b', maxWidth: '340px' }}>
+        <h2 style={{ color: 'var(--danger)', marginBottom: '0.75rem' }}>Access Denied</h2>
+        <p style={{ color: 'var(--text-secondary)', maxWidth: '340px' }}>
           This page is restricted to administrators only.
           Contact your campus admin to request elevated access.
         </p>

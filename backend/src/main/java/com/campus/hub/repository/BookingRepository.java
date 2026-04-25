@@ -30,5 +30,11 @@ public interface BookingRepository extends MongoRepository<Booking, String> {
            "$and: [ { 'startTime': { $lt: ?2 } }, { 'endTime': { $gt: ?1 } } ] }")
     List<Booking> findConflictingBookings(String resourceId, LocalDateTime startTime, LocalDateTime endTime);
 
+        @Query("{ '_id': { $ne: ?0 }, " +
+            "'resourceId': ?1, " +
+            "'status': { $nin: ['CANCELLED', 'REJECTED'] }, " +
+            "$and: [ { 'startTime': { $lt: ?3 } }, { 'endTime': { $gt: ?2 } } ] }")
+        List<Booking> findConflictingBookingsExcludingId(String bookingId, String resourceId, LocalDateTime startTime, LocalDateTime endTime);
+
     long countByStatus(BookingStatus status);
 }

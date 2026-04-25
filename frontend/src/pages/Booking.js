@@ -5,7 +5,7 @@ const Booking = () => {
   return (
     <div className="page">
       <h2 className="page-header">📅 Book a Resource</h2>
-      <p style={{ color: '#64748b', marginBottom: '1.5rem', maxWidth: '560px' }}>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: '560px' }}>
         Fill in the details below to reserve a campus resource. Your request will be reviewed
         and you'll be notified once it's approved or rejected.
       </p>
